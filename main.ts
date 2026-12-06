@@ -34,6 +34,18 @@ const ENTRY =
   "Gold: Bitcoin lost 27% in three days on an NSA cryptography scare; gold has no code to break, and central banks bought 321t net in Q3.";
 
 function main(): void {
+  // Gate check, fail loudly instead of silently writing a bad entry:
+  // exactly one line, 1-140 chars, no newline or control characters.
+  if (
+    ENTRY.length < 1 ||
+    ENTRY.length > 140 ||
+    ENTRY.includes("\n") ||
+    /[\u0000-\u001f]/.test(ENTRY)
+  ) {
+    throw new Error(
+      `Entry fails the 1-line / 1-140-char gate (${ENTRY.length} chars)`,
+    );
+  }
   const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outputDir, { recursive: true });
   const target = join(outputDir, "entry.txt");
